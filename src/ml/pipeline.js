@@ -3,7 +3,7 @@ import { FEATURES, featurize, toVector } from './features.js';
 import { trainLogistic, predictProba, trainTestSplit, evaluate, coefficients } from './logistic.js';
 import { assess } from './policy.js';
 
-export const THRESHOLD = 0.35; // classification cut-off used for the test-set metrics
+export const THRESHOLD = 0.5; // 0.35 and 0.40 were tested; neither reached recall > 70% with precision > 55%
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 

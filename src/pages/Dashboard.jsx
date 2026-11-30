@@ -53,7 +53,7 @@ export default function Dashboard({ bundle }) {
         <Card title="Applications trend" subtitle="14 days ending 30 Nov 2026">
           <TrendChart days={s.days} />
         </Card>
-        <Card title="Model metrics" subtitle={`Logistic regression · ${trainSize} train / ${testSize} test · threshold ${metrics.threshold}`}>
+        <Card title="Model metrics" subtitle={`Logistic regression · ${trainSize} train / ${testSize} test · decision threshold ${metrics.threshold.toFixed(2)}`}>
           <div className="metric-grid">
             <div><span className="muted xsmall">Accuracy</span><b className="mono">{pct(metrics.accuracy)}</b></div>
             <div><span className="muted xsmall">Precision</span><b className="mono">{pct(metrics.precision)}</b></div>

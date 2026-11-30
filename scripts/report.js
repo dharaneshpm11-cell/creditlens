@@ -1,6 +1,7 @@
 // Prints every number quoted in the docs, computed by the same code the app runs.
 import { buildModel, scoreApplicant } from '../src/ml/pipeline.js';
 import { BANDS } from '../src/ml/policy.js';
+import { evaluate, trainTestSplit } from '../src/ml/logistic.js';
 import { PRESETS } from '../src/pages/presets.js';
 
 const b = buildModel();
@@ -17,6 +18,11 @@ const m = b.metrics;
 console.log(`accuracy ${pct(m.accuracy)}, precision ${pct(m.precision)}, recall ${pct(m.recall)}, AUC ${m.auc.toFixed(3)}`);
 console.log(`confusion TP ${m.confusion.tp}, FP ${m.confusion.fp}, TN ${m.confusion.tn}, FN ${m.confusion.fn}`);
 console.log(`log-loss ${b.model.lossHistory[0].toFixed(3)} -> ${b.model.lossHistory.at(-1).toFixed(3)} over ${b.model.epochs} epochs (lr ${b.model.lr}, L2 ${b.model.l2})`);
+const { test } = trainTestSplit(b.scored.length, 0.2, 7);
+for (const t of [0.35, 0.4, 0.5]) {
+  const e = evaluate(test.map((i) => b.scored[i].defaulted), test.map((i) => b.scored[i].pd), t);
+  console.log(`threshold ${t}: precision ${pct(e.precision)}, recall ${pct(e.recall)}`);
+}
 console.log('coefficients:', b.coefs.map((c) => `${c.label} ${c.weight > 0 ? '+' : ''}${c.weight.toFixed(3)}`).join('; '));
 
 console.log('\n## Portfolio');

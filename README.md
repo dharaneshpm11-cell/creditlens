@@ -42,7 +42,7 @@ No environment variables or secrets are needed.
 src/
   data/applicants.js   400 synthetic applicants + hidden default label
   ml/logistic.js       logistic regression, gradient descent, metrics (no libraries)
-  ml/features.js       feature engineering (FOIR, loan/income, flags)
+  ml/features.js       7 model features (FOIR, loan/income, flags); age is shown but not used
   ml/policy.js         rules, risk bands, EMI, written decision policy (pure functions)
   ml/pipeline.js       train 80% / test 20%, score every applicant
   lib/memo.js          rule-based underwriter memo (string template)
@@ -55,6 +55,6 @@ scripts/report.js      prints the numbers used in PROJECT_REPORT.md and DEMO_SCR
 
 ## Results (seed 42, from `npm run report`)
 
-Test set of 80 applicants, threshold 0.35: accuracy 88.8%, precision 72.7%, recall 57.1%, AUC 0.880. Portfolio: 237 approved (59.3%), 116 manual review, 47 declined.
+Test set of 80 applicants, threshold 0.50: accuracy 87.5%, precision 75.0%, recall 42.9%, AUC 0.883. Portfolio: 235 approved (58.8%), 120 manual review, 45 declined.
 
 See [PROJECT_REPORT.md](PROJECT_REPORT.md) and [DEMO_SCRIPT.md](DEMO_SCRIPT.md).

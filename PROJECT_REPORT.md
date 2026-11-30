@@ -13,8 +13,8 @@ Everything runs in the browser. No server, database or API key.
 ```
 Mulberry32 PRNG (seed 42)
    └─ data/applicants.js ── 400 applicants + hidden "defaulted" label
-        └─ ml/features.js ── 8 features (credit score, FOIR, loan/income, years employed,
-        │                     dependents, age, gig flag, self-employed flag)
+        └─ ml/features.js ── 7 features (credit score, FOIR, loan/income, years employed,
+        │                     dependents, gig flag, self-employed flag); age is not used
         └─ ml/logistic.js ── standardise → gradient descent (800 epochs) on 320 rows
         │                     → metrics on 80 held-out rows
         └─ ml/policy.js ──── 5 rules + risk bands + EMI + written decision policy
@@ -55,33 +55,35 @@ The model is trained when the app loads (a skeleton shows while it fits). Underw
 
 **Data:** 400 applicants (235 salaried, 99 self-employed, 66 gig); observed default rate 16.3%. Split 320 train / 80 test.
 
-**Model on the 80-applicant test set (threshold 0.35):**
+**Model on the 80-applicant test set (threshold 0.50):**
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 88.8% |
-| Precision | 72.7% |
-| Recall | 57.1% |
-| AUC | 0.880 |
-| Confusion | TP 8, FP 3, TN 63, FN 6 |
-| Training log-loss | 0.693 → 0.329 over 800 epochs |
+| Accuracy | 87.5% |
+| Precision | 75.0% |
+| Recall | 42.9% |
+| AUC | 0.883 |
+| Confusion | TP 6, FP 2, TN 64, FN 8 |
+| Training log-loss | 0.693 → 0.336 over 800 epochs |
 
-**Learned coefficients** (log-odds per 1 std): FOIR +0.795, Credit score −0.730, Gig worker +0.501, Age −0.384, Self-employed +0.361, Years employed −0.335, Loan / annual income +0.315, Dependents +0.239. Signs match the hidden ground truth except **age**, which has no effect in the generator; its negative weight is borrowed from its correlation with years employed.
+Threshold search on the same test set: 0.35 gave precision 75.0% / recall 64.3%, and 0.40 gave 80.0% / 57.1%. Neither reached the target of recall above 70% with precision above 55%, so the decision threshold stays at 0.50.
 
-**Portfolio decisions:** Approve 237 (59.3%), Manual review 116, Decline 47. Average PD 16.0%.
+**Learned coefficients** (log-odds per 1 std): FOIR +0.764, Credit score −0.708, Years employed −0.483, Gig worker +0.400, Self-employed +0.390, Loan / annual income +0.312, Dependents +0.237. Every sign matches the data-generating formula. Age was removed from the model because it has no effect in the formula (an earlier version learned a spurious negative weight from its correlation with years employed); it is still shown on the form and in the table.
 
-**Funnel:** 400 received → 379 passed policy rules → 353 cleared by model → 237 auto-approved.
+**Portfolio decisions:** Approve 235 (58.8%), Manual review 120, Decline 45. Average PD 16.0%.
+
+**Funnel:** 400 received → 379 passed policy rules → 355 cleared by model → 235 auto-approved.
 
 **Bands are well ordered** (actual default rate rises with band):
 
 | Band | Applicants | Rate p.a. | Actual default |
 | --- | --- | --- | --- |
-| Low | 219 | 10.5% | 5.0% |
-| Medium | 98 | 12.5% | 13.3% |
-| High | 44 | 15.5% | 27.3% |
-| Very high | 39 | 19% | 74.4% |
+| Low | 212 | 10.5% | 4.7% |
+| Medium | 106 | 12.5% | 13.2% |
+| High | 46 | 15.5% | 37.0% |
+| Very high | 36 | 19% | 66.7% |
 
-**Rules vs model:** they agree on 287 of 400 applicants; rules are stricter on 70, the model on 43. Rule fire counts: dependents 91, FOIR 87, score 62, employment 55, loan multiple 5.
+**Rules vs model:** they agree on 288 of 400 applicants; rules are stricter on 70, the model on 42. Rule fire counts: dependents 91, FOIR 87, score 62, employment 55, loan multiple 5.
 
 **Tests:** 17 `node:test` tests pass, covering rule boundaries (650 score, exactly 5x income, exactly 50% FOIR, 1 year, 4 dependents), verdict and band thresholds, EMI formula, monotonically decreasing loss, coefficient signs, AUC edge cases and split determinism.
 
@@ -89,6 +91,7 @@ The model is trained when the app loads (a skeleton shows while it fits). Underw
 
 - **Synthetic data:** applicants and labels come from a formula plus noise. Metrics show the pipeline works, not that it would work on real borrowers.
 - **Small test set:** 80 applicants (14 defaulters), so precision and recall move a lot with one or two cases.
+- **Low recall at the chosen threshold:** at 0.50 the model catches 6 of 14 test defaulters (recall 42.9%). Lower thresholds were tested (0.35: recall 64.3%; 0.40: recall 57.1%) but none reached recall above 70% with precision above 55%, so 0.50 was kept. In the live policy this is partly offset because any PD of 20% or more already triggers Manual review.
 - **Linear model:** logistic regression cannot capture interactions unless they are engineered.
 - **No auth, audit trail or backend:** underwriter decisions live only in one browser's `localStorage`.
 - **No fairness testing:** age and employment type are model inputs; a real lender would need to review these for disparate impact and regulatory fit.
@@ -104,4 +107,4 @@ The model is trained when the app loads (a skeleton shows while it fits). Underw
 
 ## 9. Conclusion
 
-CreditLens combines a model that is actually trained and tested (AUC 0.880 on held-out data) with a transparent rule book, and makes the final call by taking the stricter of the two. Risk bands separate defaulters cleanly (5.0% actual default in Low vs 74.4% in Very high), and every decision comes with reasons, a priced EMI and a written memo. Because everything runs in the browser from a fixed seed, the whole system can be audited and reproduced in seconds.
+CreditLens combines a model that is actually trained and tested (AUC 0.883 on held-out data) with a transparent rule book, and makes the final call by taking the stricter of the two. Risk bands separate defaulters cleanly (4.7% actual default in Low vs 66.7% in Very high), and every decision comes with reasons, a priced EMI and a written memo. Because everything runs in the browser from a fixed seed, the whole system can be audited and reproduced in seconds.

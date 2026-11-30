@@ -6,7 +6,6 @@ export const FEATURES = [
   { key: 'loanToIncome', label: 'Loan / annual income' },
   { key: 'yearsEmployed', label: 'Years employed' },
   { key: 'dependents', label: 'Dependents' },
-  { key: 'age', label: 'Age' },
   { key: 'isGig', label: 'Gig worker' },
   { key: 'isSelfEmployed', label: 'Self-employed' },
 ];
@@ -18,7 +17,6 @@ export function featurize(a) {
     loanToIncome: a.loanAmount / (a.monthlyIncome * 12),
     yearsEmployed: a.yearsEmployed,
     dependents: a.dependents,
-    age: a.age,
     isGig: a.employment === 'gig' ? 1 : 0,
     isSelfEmployed: a.employment === 'self-employed' ? 1 : 0,
   };
