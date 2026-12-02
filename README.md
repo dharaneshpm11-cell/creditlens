@@ -1,5 +1,7 @@
 # CreditLens
 
+**Live demo:** https://creditlens-omega.vercel.app
+
 AI-powered loan eligibility and risk assessment dashboard. A logistic regression model is trained in the browser on 400 synthetic applicants, and a written credit policy combines its default probability with five hand-set rules to reach **Approve / Manual review / Decline**.
 
 Frontend only: Vite + React 18 + lucide-react. No backend, database or API keys. Charts are hand-written SVG. All data comes from a seeded PRNG (Mulberry32, seed 42), so every run shows the same numbers.
